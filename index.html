@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>UN Women | Survivor-Centred Case Management & Supervision (Demo)</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #b05e6e;         /* kadınsı berry */
+      --primary-light: #d47a8c;   /* rose pink */
+      --accent: #f7c9b5;          /* şeftali */
+      --bg: #fff5f0;              /* soft peach */
+      --white: #ffffff;
+      --border: #f0e2dc;
+      --text: #4a2e2a;
+      --text2: #7a5a55;
+      --text3: #9e7a73;
+      --radius: 16px;
+      --shadow: 0 4px 12px rgba(160, 80, 100, 0.08);
+      --shadow-md: 0 8px 24px rgba(160, 80, 100, 0.12);
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; scroll-behavior: smooth; }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    
+    /* SPLASH SCREEN (DEMO UYARI) */
+    .splash-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.92);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      transition: opacity 0.5s ease;
+      text-align: center;
+      color: white;
+    }
+    .splash-card {
+      background: var(--primary);
+      padding: 40px 30px;
+      border-radius: 40px;
+      max-width: 380px;
+      width: 85%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .splash-logo { font-size: 3.5rem; margin-bottom: 20px; animation: pulse 1.5s infinite; }
+    .splash-text { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
+    .splash-sub { font-size: 0.9rem; opacity: 0.9; margin-top: 8px; }
+    .warning-badge { background: var(--accent); color: var(--primary); display: inline-block; padding: 6px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 700; margin: 15px 0 10px; letter-spacing: 1px; }
+    @keyframes pulse { 0% { transform: scale(0.96); opacity: 0.7; } 50% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(0.96); opacity: 0.7; } }
+    
+    /* navbar */
+    .navbar { position: sticky; top: 0; z-index: 1000; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-flex { display: flex; align-items: center; justify-content: space-between; height: 70px; flex-wrap: wrap; gap: 10px; }
+    .logo { font-weight: 800; font-size: 1rem; color: var(--primary); display: flex; gap: 8px; align-items: center; }
+    .nav-links { display: flex; gap: 6px; list-style: none; align-items: center; flex-wrap: wrap; }
+    .nav-links a { padding: 8px 14px; border-radius: 40px; font-size: 0.85rem; font-weight: 500; transition: 0.2s; }
+    .nav-links a:hover, .nav-links a.active { background: var(--bg); color: var(--primary); }
+    .admin-btn { background: var(--primary) !important; color: white !important; }
+    .lang-btn { background: none; border: 1.5px solid var(--border); border-radius: 40px; padding: 6px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer; margin-left: 8px; transition: 0.2s; }
+    .lang-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+    .mobile-btn { display: none; background: none; border: none; font-size: 1.4rem; cursor: pointer; }
+    @media (max-width: 780px) { .nav-links { display: none; position: absolute; top: 70px; left: 0; right: 0; background: white; flex-direction: column; padding: 16px; border-bottom: 1px solid var(--border); } .nav-links.show { display: flex; } .mobile-btn { display: block; } }
+    
+    .hero { padding: 80px 0 60px; background: linear-gradient(135deg, #fff5f0, #ffe6db); }
+    .hero-grid { display: grid; grid-template-columns: 1fr 0.9fr; gap: 48px; align-items: center; }
+    .hero-badge { display: inline-block; background: var(--accent); color: var(--primary); font-size: 0.7rem; font-weight: 700; padding: 4px 12px; border-radius: 40px; margin-bottom: 16px; }
+    .hero h1 { font-size: 2.5rem; font-weight: 800; color: var(--primary); line-height: 1.2; margin-bottom: 20px; }
+    .hero p { color: var(--text2); margin-bottom: 24px; max-width: 500px; }
+    .stats-row { display: flex; gap: 32px; margin: 24px 0; flex-wrap: wrap; }
+    .stat-card { background: var(--white); border-radius: 20px; padding: 12px 20px; box-shadow: var(--shadow); min-width: 100px; text-align: center; }
+    .stat-number { font-size: 1.9rem; font-weight: 800; color: var(--primary); }
+    .support-box { background: #fef1ea; border-left: 5px solid var(--accent); border-radius: 16px; padding: 20px; margin: 20px 0; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .un-logo { height: 55px; object-fit: contain; }
+    .section { padding: 70px 0; border-top: 1px solid var(--border); }
+    .section-header { text-align: center; margin-bottom: 48px; }
+    .section-header h2 { font-size: 2rem; font-weight: 700; color: var(--primary); }
+    .section-divider { width: 60px; height: 3px; background: var(--accent); margin: 12px auto 0; border-radius: 4px; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; }
+    .card { background: white; border-radius: var(--radius); padding: 24px; border: 1px solid var(--border); transition: 0.2s; box-shadow: var(--shadow); }
+    .card-icon { width: 48px; height: 48px; background: var(--bg); border-radius: 30px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; color: var(--primary); font-size: 1.2rem; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--primary); color: white; padding: 10px 20px; border-radius: 40px; font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; transition: 0.2s; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--primary); }
+    .btn-sm { padding: 6px 14px; font-size: 0.75rem; }
+    .toolkit-list { display: flex; flex-direction: column; gap: 16px; }
+    .toolkit-item { background: white; border-radius: 14px; padding: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; border: 1px solid var(--border); }
+    .admin-panel, .login-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 2000; display: none; align-items: center; justify-content: center; }
+    .admin-panel.active, .login-modal.active { display: flex; }
+    .admin-box { background: white; width: 90%; max-width: 1100px; max-height: 90vh; border-radius: 24px; display: flex; flex-direction: column; overflow: hidden; }
+    .admin-header { background: var(--primary); color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .admin-body { display: flex; flex: 1; overflow: hidden; flex-wrap: wrap; }
+    .admin-sidebar { width: 220px; background: var(--bg); border-right: 1px solid var(--border); padding: 16px 0; overflow-y: auto; }
+    .admin-sidebar button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 20px; border: none; background: none; text-align: left; font-weight: 500; cursor: pointer; border-left: 3px solid transparent; }
+    .admin-sidebar button.active { background: white; border-left-color: var(--accent); color: var(--primary); font-weight: 700; }
+    .admin-content { flex: 1; padding: 24px; overflow-y: auto; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 5px; color: var(--text2); }
+    input, textarea, select { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-family: inherit; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--primary); color: white; padding: 10px 20px; border-radius: 40px; z-index: 3000; opacity: 0; transition: 0.2s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    .footer { background: var(--primary); color: rgba(255,255,255,0.8); text-align: center; padding: 32px 24px; font-size: 0.85rem; }
+    .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 24px; }
+    .blog-card { background: white; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; }
+    .blog-body { padding: 20px; }
+    @media (max-width: 780px) { .hero-grid { grid-template-columns: 1fr; } .admin-sidebar { width: 100%; display: flex; overflow-x: auto; } }
+  </style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splashScreen" class="splash-screen">
+  <div class="splash-card">
+    <div class="splash-logo"><i class="fas fa-shield-heart"></i></div>
+    <div class="splash-text" id="splashTitle">Demo Sürüm</div>
+    <div class="warning-badge"><i class="fas fa-info-circle"></i> <span id="splashInfo">Bilgilendirme</span></div>
+    <div class="splash-sub" id="splashDesc">Bu sayfa LOT 1 proje başvurusunun demo gösterimidir.<br>Veriler örnek amaçlıdır, gerçek proje dokümanlarını yansıtır.</div>
+    <div style="margin-top: 24px;"><i class="fas fa-spinner fa-pulse"></i> <span id="splashRedirect">Yönlendiriliyorsunuz...</span></div>
+  </div>
+</div>
+
+<div class="main-content">
+<nav class="navbar">
+  <div class="container nav-flex">
+    <div class="logo"><i class="fas fa-female"></i> <span id="siteTitle">Survivor-Centred CM & Supervision (Demo)</span></div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" id="navHome">Ana Sayfa</a></li>
+      <li><a href="#about" id="navAbout">Proje Hakkında</a></li>
+      <li><a href="#toolkits" id="navToolkits">Bilgi Ürünleri</a></li>
+      <li><a href="#blog" id="navBlog">Blog</a></li>
+      <li><a href="#contact" id="navContact">İletişim</a></li>
+      <li><a href="#" onclick="openLogin();return false" class="admin-btn" id="navAdmin">Admin</a></li>
+      <li><button class="lang-btn" id="langSwitch" onclick="toggleLanguage()">EN</button></li>
+    </ul>
+    <button class="mobile-btn" onclick="document.getElementById('navLinks').classList.toggle('show')"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="home" class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-badge" id="heroBadge"><i class="fas fa-hands-helping"></i> UN Women Türkiye Destekli Proje</div>
+      <h1 id="heroTitle">Hayatta Kalan Merkezli Vaka Yönetimi ve Denetim</h1>
+      <p id="heroDesc">MoFSS, DGWS, VPMC ve kadın barınaklarındaki 40 sosyal hizmet personelinin kapasitesini güçlendiren, kanıta dayalı ve travma bilgili denetim programı.</p>
+      <div class="stats-row" id="statsRow"></div>
+      <div class="support-box" id="supportBox">
+        <i class="fas fa-unity"></i>
+        <div><strong>Birleşmiş Milletler Kadın Birimi (UN Women) desteğiyle</strong><br>CFP-TUR-2026-03 | Lot 1 · Bütçe: 110.000 USD</div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/UN_Women_logo.svg/2560px-UN_Women_logo.svg.png" class="un-logo" alt="UN Women">
+      </div>
+    </div>
+    <div class="right-hero">
+      <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=600&auto=format" alt="sosyal hizmet uzmanları" style="width:100%; border-radius:24px;">
+    </div>
+  </div>
+</section>
+
+<!-- PROJE HAKKINDA -->
+<section id="about" class="section">
+  <div class="container">
+    <div class="section-header"><h2 id="aboutTitle">Proje Hakkında</h2><div class="section-divider"></div></div>
+    <div class="card-grid" id="aboutCards"></div>
+  </div>
+</section>
+
+<!-- BİLGİ ÜRÜNLERİ (TOOLKITS) -->
+<section id="toolkits" class="section" style="background:white">
+  <div class="container">
+    <div class="section-header"><h2 id="toolkitsTitle">Bilgi Ürünleri</h2><div class="section-divider"></div></div>
+    <div class="toolkit-list" id="toolkitList"></div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section id="blog" class="section">
+  <div class="container">
+    <div class="section-header"><h2 id="blogTitle">Blog & Haberler</h2><div class="section-divider"></div></div>
+    <div class="blog-grid" id="blogGrid"></div>
+  </div>
+</section>
+
+<!-- İLETİŞİM -->
+<section id="contact" class="section" style="background:white">
+  <div class="container">
+    <div class="section-header"><h2 id="contactTitle">İletişim</h2><div class="section-divider"></div></div>
+    <div class="card-grid" id="contactInfo"></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p id="footerText">© 2026 ADAM Derneği - UN Women Türkiye iş birliği ile. Hayatta Kalan Merkezli Vaka Yönetimi ve Denetim.</p>
+  <p id="footerSupport" style="margin-top:10px; font-size:0.75rem;"><i class="fas fa-heart" style="color:#f7c9b5"></i> Bu proje UN Women Türkiye Ofisi'nin finansal ve teknik desteğiyle yürütülmektedir.</p>
+</footer>
+
+<div class="toast" id="toastMsg"></div>
+
+<!-- LOGIN MODAL -->
+<div class="login-modal" id="loginModal">
+  <div style="background:white; padding:32px; border-radius:24px; width:340px;">
+    <h3><i class="fas fa-lock"></i> <span id="loginTitle">Admin Girişi</span></h3>
+    <p style="font-size:0.8rem; margin-bottom:16px;" id="loginDesc">Proje içeriğini yönetmek için giriş yapın</p>
+    <div id="loginError"></div>
+    <input type="text" id="loginUsername" placeholder="Kullanıcı adı" style="margin-bottom:12px">
+    <input type="password" id="loginPassword" placeholder="Şifre" style="margin-bottom:20px">
+    <button class="btn" style="width:100%" onclick="handleLogin()" id="loginBtn">Giriş Yap</button>
+    <p style="margin-top:12px; font-size:0.7rem; text-align:center">Varsayılan: admin / admin123</p>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-box">
+    <div class="admin-header"><h3><i class="fas fa-cog"></i> Proje Yönetim Paneli (LOT 1)</h3><button onclick="closeAdmin()" style="background:none; border:none; color:white; font-size:1.5rem;">&times;</button></div>
+    <div class="admin-body">
+      <div class="admin-sidebar" id="adminSidebar"></div>
+      <div class="admin-content" id="adminContent"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+  // ---------------------------- DATA MODEL (TÜRKÇE - LOT 1) ----------------------------
+  let projectDataTR = {
+    hero: { title: "Hayatta Kalan Merkezli Vaka Yönetimi ve Denetim", desc: "MoFSS, DGWS, VPMC ve kadın barınaklarındaki 40 sosyal hizmet personelinin kapasitesini güçlendiren, kanıta dayalı ve travma bilgili denetim programı." },
+    stats: { direct: 40, indirect: 200, seminars: 7, toolkits: 5 },
+    about: [
+      { icon: "fa-chalkboard-user", title: "Üç Sütunlu Denetim Modeli", desc: "Kadushin & Harkness (2014) idari, eğitici ve destekleyici süpervizyon fonksiyonları." },
+      { icon: "fa-book-open", title: "Kanıta Dayalı Yaklaşım", desc: "Kirkpatrick değerlendirme, ProQOL-5 ve MBI ile iyi oluş izleme, travma bilgili kolaylaştırma (Knight, 2018)." },
+      { icon: "fa-chart-line", title: "Kapasite Güçlendirme", desc: "40 personele yoğun program, 7 bölgesel oturum, 3 ToT ile 200+ uygulayıcıya kademeli etki." }
+    ],
+    toolkits: [
+      { name: "Vaka Yönetimi Protokolü", desc: "Hayatta kalan merkezli, Law 6284 uyumlu, yönlendirme akış şemaları.", link: "#" },
+      { name: "Denetim El Kitabı", desc: "Üç sütunlu model için kolaylaştırıcı rehberi, oturum planları ve dokümantasyon araçları.", link: "#" },
+      { name: "Eğitim Modül Paketi", desc: "Basılı ve interaktif dijital modüller, kolaylaştırıcı kılavuzları, katılımcı çalışma kitapları.", link: "#" },
+      { name: "Risk Değerlendirme Araç Seti", desc: "IASC, Sphere standartlarına uygun risk değerlendirme araçları ve güvenlik planlama şablonları.", link: "#" },
+      { name: "Kullanıcı Bilgilendirme Materyalleri", desc: "Sade dilde hazırlanmış, haklar ve hizmetlere erişim rehberi.", link: "#" }
+    ],
+    blog: [
+      { id: "1", title: "İkincil Travma ve Sosyal Hizmet Uzmanları", excerpt: "Depremden etkilenen bölgelerdeki VPMC çalışanlarında ikincil travmatik stres ve başa çıkma stratejileri.", content: "Detaylı içerik...", date: "2026-05-10", category: "İyi Oluş", published: true },
+      { id: "2", title: "Kadushin ve Harkness Üç Sütunlu Modeli", excerpt: "Türkiye bağlamında idari, eğitici ve destekleyici süpervizyon uygulamaları.", content: "İçerik...", date: "2026-04-22", category: "Denetim", published: true },
+      { id: "3", title: "ProQOL-5 ile Tükenmişlik İzleme", excerpt: "Sosyal hizmet profesyonellerinde yaşam kalitesi ve ikincil travma yönetimi.", content: "Detaylar...", date: "2026-03-15", category: "MEL", published: true }
+    ],
+    contact: { address: "Hacettepe Mah. Tanış Sk. No:2/A Hamamönü/Ankara", email: "info@adamdernegi.org", phone: "+90 312 324 6484", hours: "09:00 - 18:00" },
+    admin: { username: "admin", password: "admin123" },
+    settings: { siteTitle: "Survivor-Centred CM & Supervision (Demo)", footerText: "© 2026 ADAM Derneği - UN Women Türkiye iş birliği ile. Hayatta Kalan Merkezli Vaka Yönetimi ve Denetim.", footerSupport: "Bu proje UN Women Türkiye Ofisi'nin finansal ve teknik desteğiyle yürütülmektedir." },
+    unSupportText: "Birleşmiş Milletler Kadın Birimi (UN Women) tarafından desteklenmektedir. CFP-TUR-2026-03 kapsamında teknik ve mali iş birliği."
+  };
+
+  // İngilizce metinler (LOT 1)
+  const enTexts = {
+    siteTitle: "Survivor-Centred CM & Supervision (Demo)",
+    navHome: "Home", navAbout: "About Project", navToolkits: "Knowledge Products", navBlog: "Blog", navContact: "Contact", navAdmin: "Admin",
+    heroBadge: "<i class='fas fa-hands-helping'></i> UN Women Turkey Supported Project",
+    heroTitle: "Survivor-Centred Case Management and Supervision",
+    heroDesc: "Strengthening capacity of 40 MoFSS/DGWS/VPMC/shelter staff through evidence-based, trauma-informed supervision programme.",
+    aboutTitle: "About the Project", toolkitsTitle: "Knowledge Products", blogTitle: "Blog & News", contactTitle: "Contact",
+    supportBox: "<strong>Supported by UN Women</strong><br>CFP-TUR-2026-03 | Lot 1 · Budget: 110,000 USD",
+    footerText: "© 2026 ADAM Association - in partnership with UN Women Turkey. Survivor-Centred Case Management and Supervision.",
+    footerSupport: "This project is implemented with financial and technical support from UN Women Turkey.",
+    loginTitle: "Admin Login", loginDesc: "Login to manage project content", loginBtn: "Login",
+    splashTitle: "Demo Version", splashInfo: "Notice", splashDesc: "This page is a demo for LOT 1 application.<br>Data reflects actual project documents.", splashRedirect: "Redirecting..."
+  };
+
+  let currentLang = 'tr';
+  let projectData = JSON.parse(JSON.stringify(projectDataTR));
+
+  function saveToLocal() { localStorage.setItem("evaProjectDataLOT1", JSON.stringify(projectDataTR)); applyLanguage(); showToast("Kaydedildi ✓"); }
+  function loadLocal() { let raw = localStorage.getItem("evaProjectDataLOT1"); if (raw) { try { let p = JSON.parse(raw); projectDataTR = p; projectData = JSON.parse(JSON.stringify(p)); } catch(e){} } applyLanguage(); renderUI(); }
+  function showToast(msg) { let t = document.getElementById("toastMsg"); t.innerText = msg; t.classList.add("show"); setTimeout(()=> t.classList.remove("show"), 2000); }
+  
+  function toggleLanguage() {
+    currentLang = currentLang === 'tr' ? 'en' : 'tr';
+    if (currentLang === 'en') {
+      projectData.hero.title = enTexts.heroTitle;
+      projectData.hero.desc = enTexts.heroDesc;
+      projectData.about = [
+        { icon: "fa-chalkboard-user", title: "Three-Function Supervision Model", desc: "Kadushin & Harkness (2014) administrative, educational, supportive functions." },
+        { icon: "fa-book-open", title: "Evidence-Based Approach", desc: "Kirkpatrick evaluation, ProQOL-5 & MBI wellbeing monitoring, trauma-informed facilitation (Knight, 2018)." },
+        { icon: "fa-chart-line", title: "Capacity Strengthening", desc: "Intensive programme for 40 staff, 7 regional sessions, 3 ToTs reaching 200+ practitioners." }
+      ];
+      projectData.toolkits = [
+        { name: "Case Management Protocol", desc: "Survivor-centred, Law 6284 compliant referral pathways.", link: "#" },
+        { name: "Supervision Handbook", desc: "Facilitator guide, session plans, documentation tools.", link: "#" },
+        { name: "Training Module Package", desc: "Print & interactive digital modules, facilitator guides, workbooks.", link: "#" },
+        { name: "Risk Assessment Toolkit", desc: "IASC, Sphere standards for risk assessment and safety planning.", link: "#" },
+        { name: "User Information Materials", desc: "Plain-language guide on rights and available services.", link: "#" }
+      ];
+      projectData.blog = [
+        { id: "1", title: "Secondary Trauma in Social Workers", excerpt: "Post-earthquake STS and coping strategies for VPMC staff.", content: "...", date: "2026-05-10", category: "Wellbeing", published: true },
+        { id: "2", title: "Kadushin & Harkness Three-Function Model", excerpt: "Implementation in Turkish context.", content: "...", date: "2026-04-22", category: "Supervision", published: true },
+        { id: "3", title: "ProQOL-5 for Burnout Monitoring", excerpt: "Quality of life and secondary trauma management.", content: "...", date: "2026-03-15", category: "MEL", published: true }
+      ];
+      projectData.contact = { address: "Hacettepe Mah. Tanış Sk. No:2/A Hamamönü/Ankara, Turkey", email: "info@adamdernegi.org", phone: "+90 312 324 6484", hours: "09:00 - 18:00" };
+      projectData.settings.siteTitle = enTexts.siteTitle;
+      projectData.settings.footerText = enTexts.footerText;
+      projectData.settings.footerSupport = enTexts.footerSupport;
+      document.getElementById("langSwitch").innerText = "TR";
+    } else {
+      projectData = JSON.parse(JSON.stringify(projectDataTR));
+      document.getElementById("langSwitch").innerText = "EN";
+    }
+    renderUI();
+  }
+  
+  function applyLanguage() {
+    document.getElementById("splashTitle").innerText = currentLang === 'tr' ? "Demo Sürüm" : enTexts.splashTitle;
+    document.getElementById("splashInfo").innerText = currentLang === 'tr' ? "Bilgilendirme" : enTexts.splashInfo;
+    document.getElementById("splashDesc").innerHTML = currentLang === 'tr' ? "Bu sayfa LOT 1 proje başvurusunun demo gösterimidir.<br>Veriler örnek amaçlıdır, gerçek proje dokümanlarını yansıtır." : enTexts.splashDesc;
+    document.getElementById("splashRedirect").innerText = currentLang === 'tr' ? "Yönlendiriliyorsunuz..." : enTexts.splashRedirect;
+    document.getElementById("siteTitle").innerText = currentLang === 'tr' ? projectDataTR.settings.siteTitle : enTexts.siteTitle;
+    document.getElementById("navHome").innerText = currentLang === 'tr' ? "Ana Sayfa" : enTexts.navHome;
+    document.getElementById("navAbout").innerText = currentLang === 'tr' ? "Proje Hakkında" : enTexts.navAbout;
+    document.getElementById("navToolkits").innerText = currentLang === 'tr' ? "Bilgi Ürünleri" : enTexts.navToolkits;
+    document.getElementById("navBlog").innerText = currentLang === 'tr' ? "Blog" : enTexts.navBlog;
+    document.getElementById("navContact").innerText = currentLang === 'tr' ? "İletişim" : enTexts.navContact;
+    document.getElementById("navAdmin").innerText = currentLang === 'tr' ? "Admin" : enTexts.navAdmin;
+    document.getElementById("heroBadge").innerHTML = currentLang === 'tr' ? '<i class="fas fa-hands-helping"></i> UN Women Türkiye Destekli Proje' : enTexts.heroBadge;
+    document.getElementById("aboutTitle").innerText = currentLang === 'tr' ? "Proje Hakkında" : enTexts.aboutTitle;
+    document.getElementById("toolkitsTitle").innerText = currentLang === 'tr' ? "Bilgi Ürünleri" : enTexts.toolkitsTitle;
+    document.getElementById("blogTitle").innerText = currentLang === 'tr' ? "Blog & Haberler" : enTexts.blogTitle;
+    document.getElementById("contactTitle").innerText = currentLang === 'tr' ? "İletişim" : enTexts.contactTitle;
+    document.getElementById("supportBox").innerHTML = `<i class="fas fa-unity"></i><div>${currentLang === 'tr' ? '<strong>Birleşmiş Milletler Kadın Birimi (UN Women) desteğiyle</strong><br>CFP-TUR-2026-03 | Lot 1 · Bütçe: 110.000 USD' : enTexts.supportBox}</div><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/UN_Women_logo.svg/2560px-UN_Women_logo.svg.png" class="un-logo" alt="UN Women">`;
+    document.getElementById("footerText").innerHTML = currentLang === 'tr' ? projectDataTR.settings.footerText : enTexts.footerText;
+    document.getElementById("footerSupport").innerHTML = currentLang === 'tr' ? '<i class="fas fa-heart" style="color:#f7c9b5"></i> Bu proje UN Women Türkiye Ofisi\'nin finansal ve teknik desteğiyle yürütülmektedir.' : enTexts.footerSupport;
+    document.getElementById("loginTitle").innerText = currentLang === 'tr' ? "Admin Girişi" : enTexts.loginTitle;
+    document.getElementById("loginDesc").innerText = currentLang === 'tr' ? "Proje içeriğini yönetmek için giriş yapın" : enTexts.loginDesc;
+    document.getElementById("loginBtn").innerText = currentLang === 'tr' ? "Giriş Yap" : enTexts.loginBtn;
+  }
+  
+  function renderUI() {
+    document.getElementById("heroTitle").innerText = projectData.hero.title;
+    document.getElementById("heroDesc").innerText = projectData.hero.desc;
+    let s = projectData.stats;
+    document.getElementById("statsRow").innerHTML = `
+      <div class="stat-card"><div class="stat-number">${s.direct || 0}</div><div>${currentLang === 'tr' ? 'Doğrudan Personel' : 'Direct Staff'}</div><small>${currentLang === 'tr' ? 'hedef 40' : 'target 40'}</small></div>
+      <div class="stat-card"><div class="stat-number">${s.indirect || 0}</div><div>${currentLang === 'tr' ? 'Kademeli Etki' : 'Cascade Impact'}</div><small>${currentLang === 'tr' ? 'hedef 200+' : 'target 200+'}</small></div>
+      <div class="stat-card"><div class="stat-number">${s.seminars || 0}</div><div>${currentLang === 'tr' ? 'Bölgesel Oturum' : 'Regional Sessions'}</div></div>
+      <div class="stat-card"><div class="stat-number">${s.toolkits || 0}</div><div>${currentLang === 'tr' ? 'Bilgi Ürünü' : 'Knowledge Products'}</div></div>
+    `;
+    let aboutHtml = projectData.about.map(a => `<div class="card"><div class="card-icon"><i class="fas ${a.icon}"></i></div><h3>${a.title}</h3><p>${a.desc}</p></div>`).join('');
+    document.getElementById("aboutCards").innerHTML = aboutHtml;
+    let tkHtml = projectData.toolkits.map(t => `<div class="toolkit-item"><div><strong><i class="fas fa-download"></i> ${t.name}</strong><p style="font-size:0.85rem; color:var(--text2)">${t.desc}</p></div><a href="${t.link}" class="btn btn-sm">${currentLang === 'tr' ? 'İndir' : 'Download'}</a></div>`).join('');
+    document.getElementById("toolkitList").innerHTML = tkHtml;
+    let blogHtml = projectData.blog.filter(b=>b.published!==false).map(b => `<div class="blog-card" onclick="openBlogModal('${b.id}')"><div class="blog-body"><h3>${escapeHtml(b.title)}</h3><p>${escapeHtml(b.excerpt)}</p><div style="font-size:0.7rem;color:var(--text3);margin-top:8px">${b.date} · ${b.category||''}</div></div></div>`).join('');
+    document.getElementById("blogGrid").innerHTML = blogHtml || "<div>Blog yazısı bulunmamaktadır.</div>";
+    let c = projectData.contact;
+    document.getElementById("contactInfo").innerHTML = `
+      <div class="card"><i class="fas fa-map-marker-alt" style="font-size:1.5rem"></i><h3>${currentLang === 'tr' ? 'Adres' : 'Address'}</h3><p>${c.address}</p></div>
+      <div class="card"><i class="fas fa-envelope"></i><h3>E-posta</h3><p>${c.email}</p></div>
+      <div class="card"><i class="fas fa-phone"></i><h3>${currentLang === 'tr' ? 'Telefon' : 'Phone'}</h3><p>${c.phone}</p></div>
+      <div class="card"><i class="fas fa-clock"></i><h3>${currentLang === 'tr' ? 'Çalışma Saatleri' : 'Office Hours'}</h3><p>${c.hours}</p></div>
+    `;
+    applyLanguage();
+  }
+  
+  function escapeHtml(str){ if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+  function openBlogModal(id){ let post = projectData.blog.find(p=>p.id==id); if(!post) return; alert(post.title + "\n\n" + (post.content || post.excerpt)); }
+  
+  // ---------- ADMIN PANEL (LOT 1) ----------
+  let adminTabs = ["hero","istatistikler","hakkimizda","toolkits","blog","iletisim","ayarlar","unsupport"];
+  function buildSidebar(){ 
+    let bar = document.getElementById("adminSidebar");
+    bar.innerHTML = adminTabs.map(tab=>`<button data-tab="${tab}" class="${tab===currentTab?'active':''}" onclick="showAdminTab('${tab}')"><i class="fas ${getIcon(tab)}"></i> ${getLabel(tab)}</button>`).join('');
+  }
+  function getIcon(tab){ let map={hero:"fa-star",istatistikler:"fa-chart-simple",hakkimizda:"fa-circle-info",toolkits:"fa-toolbox",blog:"fa-pen",iletisim:"fa-address-card",ayarlar:"fa-sliders",unsupport:"fa-hand-holding-heart"}; return map[tab]||"fa-cog"; }
+  function getLabel(tab){ let map={hero:"Proje Başlığı",istatistikler:"Etki Hedefleri",hakkimizda:"Hakkında Kartları",toolkits:"Bilgi Ürünleri",blog:"Blog Yazıları",iletisim:"İletişim",ayarlar:"Site Ayarları",unsupport:"UN Women Desteği"}; return map[tab]; }
+  let currentTab = "hero";
+  function showAdminTab(tab){
+    currentTab = tab; buildSidebar();
+    let container = document.getElementById("adminContent");
+    if(tab === "hero") container.innerHTML = `<h3>Proje Hero Bilgisi</h3><div class="form-group"><label>Başlık</label><input id="heroTitleInput" value="${escapeHtml(projectDataTR.hero.title)}"></div><div class="form-group"><label>Açıklama</label><textarea id="heroDescInput" rows="3">${escapeHtml(projectDataTR.hero.desc)}</textarea></div><button class="btn" onclick="updateHero()">Kaydet</button>`;
+    else if(tab === "istatistikler") container.innerHTML = `<h3>Hedef & Etki Sayıları</h3><div class="form-group"><label>Doğrudan Personel</label><input type="number" id="statDirect" value="${projectDataTR.stats.direct}"></div><div class="form-group"><label>Kademeli Etki</label><input type="number" id="statIndirect" value="${projectDataTR.stats.indirect}"></div><div class="form-group"><label>Bölgesel Oturum Sayısı</label><input type="number" id="statSeminars" value="${projectDataTR.stats.seminars}"></div><div class="form-group"><label>Bilgi Ürünü Sayısı</label><input type="number" id="statToolkits" value="${projectDataTR.stats.toolkits}"></div><button class="btn" onclick="updateStats()">Güncelle</button>`;
+    else if(tab === "hakkimizda") container.innerHTML = `<h3>Hakkımızda Kartları</h3><div id="aboutCardsAdmin"></div><button class="btn" onclick="saveAboutCards()">Kartları Kaydet</button>`;
+    else if(tab === "toolkits") container.innerHTML = `<h3>Bilgi Ürünleri</h3><div id="toolkitsListAdmin"></div><button class="btn" onclick="addToolkit()">+ Yeni Ürün Ekle</button>`;
+    else if(tab === "blog") container.innerHTML = `<h3>Blog Yönetimi</h3><div id="blogListAdmin"></div><button class="btn" onclick="addBlogPost()">+ Yeni Yazı</button>`;
+    else if(tab === "iletisim") container.innerHTML = `<h3>İletişim Bilgileri</h3><div class="form-group"><label>Adres</label><input id="contactAddr" value="${escapeHtml(projectDataTR.contact.address)}"></div><div class="form-group"><label>Email</label><input id="contactEmail" value="${escapeHtml(projectDataTR.contact.email)}"></div><div class="form-group"><label>Telefon</label><input id="contactPhone" value="${escapeHtml(projectDataTR.contact.phone)}"></div><div class="form-group"><label>Mesai</label><input id="contactHours" value="${escapeHtml(projectDataTR.contact.hours)}"></div><button class="btn" onclick="updateContact()">Kaydet</button>`;
+    else if(tab === "ayarlar") container.innerHTML = `<h3>Site Ayarları</h3><div class="form-group"><label>Site Başlığı</label><input id="setTitle" value="${escapeHtml(projectDataTR.settings.siteTitle)}"></div><div class="form-group"><label>Footer Metni</label><input id="setFooter" value="${escapeHtml(projectDataTR.settings.footerText)}"></div><div class="form-group"><label>Admin Kullanıcı Adı</label><input id="adminUser" value="${escapeHtml(projectDataTR.admin.username)}"></div><div class="form-group"><label>Yeni Şifre</label><input type="password" id="adminPass"></div><button class="btn" onclick="saveSettings()">Ayarları Kaydet</button><hr><button class="btn btn-outline" onclick="exportData()">JSON Dışa Aktar</button> <button class="btn btn-outline" onclick="importDataTrigger()">JSON İçe Aktar</button><input type="file" id="importFile" style="display:none" accept=".json" onchange="importDataFile(event)">`;
+    else if(tab === "unsupport") container.innerHTML = `<h3>UN Women Destek Metni</h3><textarea id="unSupportTextArea" rows="3">${escapeHtml(projectDataTR.unSupportText)}</textarea><button class="btn" onclick="saveUnSupport()">Güncelle</button>`;
+    if(tab === "hakkimizda") renderAboutCardsAdmin();
+    if(tab === "toolkits") renderToolkitsAdmin();
+    if(tab === "blog") renderBlogAdmin();
+  }
+  function renderAboutCardsAdmin(){ let div = document.getElementById("aboutCardsAdmin"); div.innerHTML = projectDataTR.about.map((card, idx)=>`<div class="card" style="margin-bottom:16px"><div><input placeholder="İkon" value="${card.icon}" id="abIcon${idx}"></div><div><input placeholder="Başlık" value="${card.title}" id="abTitle${idx}" style="margin:8px 0"></div><textarea rows="2" placeholder="Açıklama" id="abDesc${idx}">${card.desc}</textarea><button class="btn btn-sm btn-outline" onclick="removeAboutCard(${idx})">Sil</button></div>`).join(''); div.innerHTML += `<button class="btn btn-sm" onclick="addAboutCard()">+ Kart Ekle</button>`; }
+  function renderToolkitsAdmin(){ let div = document.getElementById("toolkitsListAdmin"); div.innerHTML = projectDataTR.toolkits.map((t, idx)=>`<div class="toolkit-item" style="margin-bottom:12px"><div><input placeholder="Ad" id="tkName${idx}" value="${escapeHtml(t.name)}"><textarea placeholder="Açıklama" id="tkDesc${idx}" rows="2">${escapeHtml(t.desc)}</textarea><input placeholder="Link" id="tkLink${idx}" value="${t.link}"></div><button class="btn btn-sm btn-danger" onclick="removeToolkit(${idx})">Sil</button></div>`).join(''); }
+  function renderBlogAdmin(){ let div = document.getElementById("blogListAdmin"); div.innerHTML = projectDataTR.blog.map((b,idx)=>`<div class="card" style="margin-bottom:12px"><input placeholder="Başlık" id="blogTitle${idx}" value="${escapeHtml(b.title)}"><textarea placeholder="Özet" id="blogExcerpt${idx}">${escapeHtml(b.excerpt)}</textarea><input placeholder="Tarih" id="blogDate${idx}" value="${b.date}"><label><input type="checkbox" id="blogPub${idx}" ${b.published!==false?'checked':''}> Yayında</label><button class="btn btn-sm btn-danger" onclick="deleteBlogPost(${idx})">Sil</button><button class="btn btn-sm btn-outline" onclick="updateBlogPost(${idx})">Güncelle</button></div>`).join(''); }
+  window.updateHero = function(){ projectDataTR.hero.title = document.getElementById("heroTitleInput").value; projectDataTR.hero.desc = document.getElementById("heroDescInput").value; saveToLocal(); if(currentLang==='tr') projectData = JSON.parse(JSON.stringify(projectDataTR)); renderUI(); };
+  window.updateStats = function(){ projectDataTR.stats.direct = parseInt(document.getElementById("statDirect").value); projectDataTR.stats.indirect = parseInt(document.getElementById("statIndirect").value); projectDataTR.stats.seminars = parseInt(document.getElementById("statSeminars").value); projectDataTR.stats.toolkits = parseInt(document.getElementById("statToolkits").value); saveToLocal(); if(currentLang==='tr') projectData.stats = {...projectDataTR.stats}; renderUI(); };
+  window.saveAboutCards = function(){ let newCards = []; let i=0; while(document.getElementById(`abIcon${i}`)){ newCards.push({ icon: document.getElementById(`abIcon${i}`).value, title: document.getElementById(`abTitle${i}`).value, desc: document.getElementById(`abDesc${i}`).value }); i++; } if(newCards.length) projectDataTR.about = newCards; saveToLocal(); if(currentLang==='tr') projectData.about = newCards; renderUI(); showAdminTab("hakkimizda"); };
+  window.addAboutCard = function(){ projectDataTR.about.push({ icon:"fas fa-bullhorn", title:"Yeni", desc:"Açıklama" }); saveToLocal(); showAdminTab("hakkimizda"); };
+  window.removeAboutCard = function(idx){ projectDataTR.about.splice(idx,1); saveToLocal(); showAdminTab("hakkimizda"); };
+  window.addToolkit = function(){ projectDataTR.toolkits.push({ name:"Yeni Bilgi Ürünü", desc:"Açıklama", link:"#" }); saveToLocal(); showAdminTab("toolkits"); };
+  window.removeToolkit = function(idx){ projectDataTR.toolkits.splice(idx,1); saveToLocal(); showAdminTab("toolkits"); };
+  window.updateBlogPost = function(idx){ projectDataTR.blog[idx].title = document.getElementById(`blogTitle${idx}`).value; projectDataTR.blog[idx].excerpt = document.getElementById(`blogExcerpt${idx}`).value; projectDataTR.blog[idx].date = document.getElementById(`blogDate${idx}`).value; projectDataTR.blog[idx].published = document.getElementById(`blogPub${idx}`).checked; saveToLocal(); showAdminTab("blog"); };
+  window.addBlogPost = function(){ projectDataTR.blog.unshift({ id: Date.now()+"", title:"Yeni Yazı", excerpt:"Özet", content:"", date: new Date().toISOString().slice(0,10), category:"Genel", published:true }); saveToLocal(); showAdminTab("blog"); };
+  window.deleteBlogPost = function(idx){ if(confirm("Silinsin mi?")){ projectDataTR.blog.splice(idx,1); saveToLocal(); showAdminTab("blog"); } };
+  window.updateContact = function(){ projectDataTR.contact.address = document.getElementById("contactAddr").value; projectDataTR.contact.email = document.getElementById("contactEmail").value; projectDataTR.contact.phone = document.getElementById("contactPhone").value; projectDataTR.contact.hours = document.getElementById("contactHours").value; saveToLocal(); if(currentLang==='tr') projectData.contact = {...projectDataTR.contact}; renderUI(); };
+  window.saveSettings = function(){ projectDataTR.settings.siteTitle = document.getElementById("setTitle").value; projectDataTR.settings.footerText = document.getElementById("setFooter").value; let newUser = document.getElementById("adminUser").value; let newPw = document.getElementById("adminPass").value; if(newUser) projectDataTR.admin.username = newUser; if(newPw && newPw.length>=4) projectDataTR.admin.password = newPw; saveToLocal(); if(currentLang==='tr') projectData.settings = {...projectDataTR.settings}; renderUI(); };
+  window.saveUnSupport = function(){ projectDataTR.unSupportText = document.getElementById("unSupportTextArea").value; saveToLocal(); };
+  function exportData(){ let blob = new Blob([JSON.stringify(projectDataTR,null,2)],{type:"application/json"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="unwomen_lot1_project.json"; a.click(); }
+  function importDataTrigger(){ document.getElementById("importFile").click(); }
+  function importDataFile(e){ let file = e.target.files[0]; if(!file) return; let reader = new FileReader(); reader.onload = function(ev){ try{ let imported = JSON.parse(ev.target.result); if(imported.hero) projectDataTR = imported; else throw new Error(); saveToLocal(); showAdminTab("ayarlar"); showToast("Veri içe aktarıldı"); }catch(e){ showToast("Geçersiz dosya"); } }; reader.readAsText(file); }
+  
+  function openLogin(){ document.getElementById("loginModal").style.display="flex"; }
+  function closeLogin(){ document.getElementById("loginModal").style.display="none"; }
+  function handleLogin(){ let user = document.getElementById("loginUsername").value; let pass = document.getElementById("loginPassword").value; if(user === projectDataTR.admin.username && pass === projectDataTR.admin.password){ closeLogin(); document.getElementById("adminPanel").classList.add("active"); buildSidebar(); showAdminTab("hero"); } else { document.getElementById("loginError").innerHTML = '<span style="color:#e74c3c">Hatalı giriş</span>'; } }
+  function closeAdmin(){ document.getElementById("adminPanel").classList.remove("active"); renderUI(); }
+  window.onclick = function(e){ if(e.target.classList.contains("admin-panel")) closeAdmin(); if(e.target.classList.contains("login-modal")) closeLogin(); }
+  
+  window.addEventListener("load", function() {
+    setTimeout(function() { let splash = document.getElementById("splashScreen"); if(splash){ splash.style.opacity = "0"; setTimeout(()=> splash.style.display = "none", 500); } }, 2800);
+  });
+  loadLocal();
+</script>
+</body>
+</html>
